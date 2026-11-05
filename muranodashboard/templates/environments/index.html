@@ -5,6 +5,7 @@
 {% block title %}{% trans "Environments" %}{% endblock %}
 
 {% block main %}
+  {% include 'common/_retirement_notice.html' %}
   {{ table.render }}
 {% endblock %}
 

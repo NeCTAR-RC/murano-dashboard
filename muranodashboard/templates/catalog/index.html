@@ -22,6 +22,7 @@
 {% endblock page_header %}
 
 {% block main %}
+    {% include 'common/_retirement_notice.html' %}
     <div class="table_wrapper">
         <h3 class="quota-heading">{% trans 'Recent Activity' %}</h3>
         {% if latest_list|length > 0 %}

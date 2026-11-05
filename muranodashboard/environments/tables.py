@@ -33,6 +33,7 @@ from oslo_log import log as logging
 from muranodashboard import api as api_utils
 from muranodashboard.api import packages as pkg_api
 from muranodashboard.catalog import views as catalog_views
+from muranodashboard.common import retirement
 from muranodashboard.common import utils as md_utils
 from muranodashboard.environments import api
 from muranodashboard.environments import consts
@@ -74,6 +75,8 @@ class AddApplication(tables.LinkAction):
     icon = 'plus'
 
     def allowed(self, request, environment):
+        if not retirement.deploy_allowed(request):
+            return False
         status, version = _get_environment_status_and_version(request,
                                                               self.table)
         return status not in consts.NO_ACTION_ALLOWED_STATUSES

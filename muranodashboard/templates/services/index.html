@@ -10,6 +10,7 @@
   {% include "common/_detail_header.html" %}
 {% endblock page_header %}
 {% block main %}
+    {% include 'common/_retirement_notice.html' %}
     <input type="hidden" id="environmentId" value="{{ environment_id }}">
     <input type="hidden" id="pollInterval" value="{{ poll_interval }}">
     <div class="row">

@@ -54,6 +54,7 @@ from muranoclient.common import exceptions as exc
 from muranodashboard import api
 from muranodashboard.api import packages as pkg_api
 from muranodashboard.catalog import tabs as catalog_tabs
+from muranodashboard.common import retirement
 from muranodashboard.common import utils
 from muranodashboard.dynamic_ui import helpers
 from muranodashboard.dynamic_ui import services
@@ -96,6 +97,7 @@ def get_environments_context(request):
         context['environment'] = environment
     elif envs:
         context['environment'] = envs[0]
+    context.update(retirement.context(request))
     return context
 
 
@@ -334,6 +336,13 @@ class Wizard(generic_views.PageTitleMixin, views.ModalFormMixin, LazyWizard):
     template_name = 'services/wizard_create.html'
     do_redirect = False
     page_title = _("Add Application")
+
+    def dispatch(self, request, *args, **kwargs):
+        # Quick Deploy, Add to Env and Add Component all come through here.
+        if not retirement.deploy_allowed(request):
+            messages.warning(request, retirement.FROZEN_MESSAGE)
+            return shortcuts.redirect('horizon:app-catalog:catalog:index')
+        return super(Wizard, self).dispatch(request, *args, **kwargs)
 
     def get_prefix(self, *args, **kwargs):
         base = super(Wizard, self).get_prefix(*args, **kwargs)

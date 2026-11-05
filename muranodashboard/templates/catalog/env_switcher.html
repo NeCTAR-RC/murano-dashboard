@@ -6,8 +6,10 @@
         {% with num_of_envs=available_environments|length %}
             {% if environment %}
                 <a href="#environment_switcher" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">{{ environment.name|truncatechars:30}} {% if num_of_envs > 1 %} <b class="caret"></b>{% endif %}</a>
-            {% else %}
+            {% elif deploy_allowed %}
                 <a href="{% url 'horizon:app-catalog:environments:create_environment' %}?next={{ view.current_page_url|urlencode }}" title="{% trans 'Click to create new environment' %}" class="btn btn-default ajax-modal">{% trans "Create Environment" %}</a>
+            {% else %}
+                {% trans "None" %}
             {% endif %}
 
             {% if num_of_envs > 1 %}

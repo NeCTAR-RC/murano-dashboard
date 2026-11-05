@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if retirement_notice %}
+<div class="alert alert-warning">
+  {{ retirement_notice.message }}
+  {% if retirement_notice.url %}
+    <a href="{{ retirement_notice.url }}" target="_blank" rel="noopener">{% trans "Find out more" %}</a>
+  {% endif %}
+</div>
+{% endif %}

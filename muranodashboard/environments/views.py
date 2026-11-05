@@ -23,11 +23,13 @@ from django.views import generic
 from horizon import conf
 from horizon import exceptions
 from horizon.forms import views
+from horizon import messages
 from horizon import tables
 from horizon import tabs
 
 from muranoclient.common import exceptions as exc
 from muranodashboard import api as api_utils
+from muranodashboard.common import retirement
 from muranodashboard.environments import api
 from muranodashboard.environments import forms as env_forms
 from muranodashboard.environments import tables as env_tables
@@ -56,6 +58,11 @@ class IndexView(tables.DataTableView):
 
         return environments
 
+    def get_context_data(self, **kwargs):
+        context = super(IndexView, self).get_context_data(**kwargs)
+        context['retirement_notice'] = retirement.notice()
+        return context
+
 
 class EnvironmentDetails(tabs.TabbedTableView):
     tab_group_class = env_tabs.EnvironmentDetailsTabs
@@ -64,6 +71,7 @@ class EnvironmentDetails(tabs.TabbedTableView):
 
     def get_context_data(self, **kwargs):
         context = super(EnvironmentDetails, self).get_context_data(**kwargs)
+        context['retirement_notice'] = retirement.notice()
 
         try:
             self.environment_id = self.kwargs['environment_id']
@@ -173,6 +181,14 @@ class CreateEnvironmentView(views.ModalFormView):
     submit_label = _('Create')
     submit_url = reverse_lazy(
         'horizon:app-catalog:environments:create_environment')
+
+    def dispatch(self, request, *args, **kwargs):
+        if not retirement.deploy_allowed(request):
+            messages.warning(request, retirement.FROZEN_MESSAGE)
+            return http.HttpResponseRedirect(
+                reverse('horizon:app-catalog:environments:index'))
+        return super(CreateEnvironmentView, self).dispatch(
+            request, *args, **kwargs)
 
     def get_form(self, **kwargs):
         if 'next' in self.request.GET:

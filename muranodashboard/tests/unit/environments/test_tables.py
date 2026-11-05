@@ -51,8 +51,10 @@ class TestEnvironmentTables(unittest.TestCase):
         mock_deployment.description = {'services': None}
         self.assertFalse(tables._environment_has_deployed_services('', ''))
 
+    @mock.patch('muranodashboard.common.retirement.deploy_allowed',
+                return_value=True)
     @mock.patch('muranodashboard.environments.api.environment_get')
-    def test_add_application_allowed(self, env_get):
+    def test_add_application_allowed(self, env_get, _):
         self.add_application = tables.AddApplication()
         self.add_application.table = mock.Mock()
         self.add_application.table.kwargs.get.return_value = "env_id"
@@ -60,6 +62,13 @@ class TestEnvironmentTables(unittest.TestCase):
         env_get.return_value = {'status': 'good', 'version': '1'}
 
         self.assertTrue(self.add_application.allowed("test", "test"))
+
+    @mock.patch('muranodashboard.common.retirement.deploy_allowed',
+                return_value=False)
+    def test_add_application_frozen(self, _):
+        self.add_application = tables.AddApplication()
+        self.add_application.table = mock.Mock()
+        self.assertFalse(self.add_application.allowed("test", "test"))
 
     @mock.patch('muranodashboard.environments.tables.reverse')
     def test_add_application_get_link_url(self, reverse):
